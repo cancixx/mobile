@@ -37,6 +37,11 @@ curl -fLO https://github.com/hanzoai/mobile/releases/latest/download/hanzo-andro
 adb install -r hanzo-android.apk
 ```
 
+`-r` keeps app data. The APK is signed by the React Native template's debug
+key, so a Hanzo already on the device from any other signer makes Android
+answer `INSTALL_FAILED_UPDATE_INCOMPATIBLE` — `adb uninstall ai.hanzo.mobile`
+first, then install again.
+
 ### iOS on macOS over USB (Xcode + Free Personal Team Apple ID)
 
 Free Personal Team Apple IDs cannot use the `ai.hanzo.mobile` bundle ID or
@@ -56,6 +61,16 @@ In Xcode: select the **Hanzo** target -> **Signing & Capabilities**, enable
 your USB-connected iPhone, and press **Run (`⌘R`)**. On first install, trust
 your developer certificate on iPhone under **Settings -> General -> VPN &
 Device Management**.
+
+The same install from the terminal, with JavaScript bundled so the app keeps
+working unplugged:
+
+```sh
+HANZO_IOS_PERSONAL_TEAM=1 HANZO_IOS_BUNDLE_ID=dev.<you>.hanzo npx expo run:ios --device --configuration Release
+```
+
+Personal Team profiles expire after 7 days: reconnect over USB and run the
+same command again to refresh in place, without losing local state.
 
 Paid Apple Developer teams using a custom bundle ID while keeping the
 home-screen widget can instead pass `HANZO_IOS_BUNDLE_ID=com.acme.hanzo` and
@@ -93,6 +108,7 @@ See <https://docs.hanzo.ai/docs/apps/mobile> for `usbmuxd`, pairing, and
 pnpm install
 npx expo run:ios        # Xcode 16+ (26 works) + CocoaPods
 npx expo run:android    # Android SDK
+npx expo run:android --variant release   # the sideloadable Release build
 ```
 
 `pnpm start` serves the dev bundle; `pnpm typecheck` (tsc --noEmit) and

@@ -198,10 +198,14 @@ async function loadDaemonSessions(origin: string): Promise<sessions.Load> {
     const list = Array.isArray(doc?.sessions) ? doc.sessions : []
     return {
       kind: 'ok',
+      // The daemon's words and clocks go through the same readers as the cloud
+      // list: a 'failed' session must read 'error' so sync() ends its run
+      // instead of leaving a phantom live row and an armed PiP window.
       sessions: list.map((s, i) => ({
         id: String(s.id ?? `dev_${i}`),
         title: String(s.title ?? s.label ?? s.workspace ?? '—'),
-        status: s.status === 'complete' || s.status === 'completed' ? 'done' : String(s.status ?? 'running'),
+        status: sessions.statusWord(s.status, 'running'),
+        at: sessions.epochMs(s.updated_at ?? s.updatedAt ?? s.created_at ?? s.createdAt ?? s.started_at ?? s.startedAt),
       })),
     }
   } catch {

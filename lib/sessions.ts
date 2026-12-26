@@ -63,15 +63,21 @@ const alias: Record<string, string> = {
   errored: 'error',
 }
 
+// One reader of a session's state, so the cloud list and a paired hanzod list
+// speak the same four words.
+export function statusWord(value: unknown, fallback = '—'): string {
+  const word = (text(value) ?? fallback).toLowerCase()
+  return alias[word] ?? word
+}
+
 function normalize(body: unknown): Session[] {
   return rows(body).map((row, index) => {
     const raw = (row && typeof row === 'object' ? row : {}) as Record<string, unknown>
-    const status = (text(raw.status) ?? text(raw.state) ?? '—').toLowerCase()
     return {
       id: text(raw.id) ?? text(raw.session_id) ?? `row-${index}`,
       title: text(raw.title) ?? text(raw.name) ?? text(raw.task) ?? '—',
-      status: alias[status] ?? status,
-      at: when(
+      status: statusWord(text(raw.status) ?? text(raw.state)),
+      at: epochMs(
         raw.updated_at ?? raw.updatedAt ?? raw.created_at ?? raw.createdAt ?? raw.started_at ?? raw.startedAt
       ),
     }
@@ -95,9 +101,10 @@ function text(value: unknown): string | undefined {
   return undefined
 }
 
-function when(value: unknown): number | undefined {
-  // Epochs arrive in seconds or milliseconds; anything under ~2001-09 as ms
-  // is really seconds.
+// The one clock reader: epochs arrive in seconds or milliseconds, and both
+// the cloud list and a paired hanzod list must land on the same ms epoch.
+export function epochMs(value: unknown): number | undefined {
+  // Anything under ~2001-09 as ms is really seconds.
   if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
     return value < 1e12 ? value * 1000 : value
   }

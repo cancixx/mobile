@@ -10,6 +10,7 @@ import {
 import { File, Paths } from 'expo-file-system'
 import { useRef, useState } from 'react'
 import type { ScrollView as Scroller } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { bearer, reason, refusal, v1 } from '@/lib/api'
 import * as runs from '@/lib/runs'
@@ -24,6 +25,7 @@ type Turn = { role: 'user' | 'assistant'; text: string }
 type Stage = 'idle' | 'listening' | 'thinking' | 'speaking'
 
 export default function Voice() {
+  const insets = useSafeAreaInsets()
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY)
   const [turns, setTurns] = useState<Turn[]>([])
   const [stage, setStage] = useState<Stage>('idle')
@@ -209,7 +211,7 @@ export default function Voice() {
   }
 
   return (
-    <YStack flex={1} bg="$background" pt="$8" px="$5" pb="$4">
+    <YStack flex={1} bg="$background" pt={insets.top + 16} px="$5" pb="$4">
       <Text color="$color" fontSize={22} fontWeight="700" mb="$3">
         Voice
       </Text>
